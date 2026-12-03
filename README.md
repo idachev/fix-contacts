@@ -13,7 +13,8 @@ minute.
 ## Use it
 
 Requirements: a computer with `adb` (Android platform-tools), Python 3.9+ and bash; USB
-debugging on the phone. macOS or Linux.
+debugging on the phone. Tested on macOS (bash 3.2, Python 3.9 and 3.14); the scripts handle
+GNU `stat` for Linux too, but that path is not tested yet.
 
 ```bash
 git clone <this repo> && cd fix-contacts
@@ -43,10 +44,20 @@ AGENTS.md"*. [AGENTS.md](AGENTS.md) holds the step order and the safety rules.
 | `scripts/android/hash-files.sh` | SHA-256 of the paired device files | only a temporary list in `/data/local/tmp`, removed at the end |
 | `scripts/host/hash-files.sh` | SHA-256 of the paired backup files | no |
 | `scripts/common/make-delete-list.py` | keeps only content-equal files inside one allowed folder | no |
+| `scripts/common/sync_report.py`, `storage_report.py` | parse the saved dumps for the two report scripts | no |
 | `scripts/android/delete-verified.sh` | deletes listed device files; re-hashes each first; asks "yes" | **deletes on the phone** |
 | `scripts/host/delete-verified-duplicates.sh` | deletes one of two equal copies on the computer; re-hashes; asks "yes" | **deletes on the computer** |
 
-Outputs and logs go to `./tmp/`, which git ignores.
+Outputs and logs go to `./tmp/`, which git ignores. `scripts/android/lib.sh` and
+`scripts/host/lib.sh` hold the shared helpers.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests   # parsers and list builders, no phone
+tests/host.sh                           # host pipeline and every delete outcome, temp files only
+tests/device.sh                         # adb scripts on a phone, inside a fresh /sdcard/fix-contacts-test-* folder only
+```
 
 ## License
 

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared helpers for the adb scripts. Source it; do not run it.
 
 # adb is often installed with the Android SDK but not on PATH in non-interactive shells.

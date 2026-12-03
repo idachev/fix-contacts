@@ -42,3 +42,4 @@ Google account, and who may need to free storage. Work in this order and keep th
 
 - Commands for the person to run go in their own code block, one per block.
 - Read `docs/pitfalls.md` before you start; it lists what broke last time.
+- After changing a script, run the tests in README.md (`tests/device.sh` needs the phone).

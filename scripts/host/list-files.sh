@@ -8,13 +8,14 @@
 #
 # Usage: scripts/host/list-files.sh ~/Library/CloudStorage/Dropbox/mobile > backup.tsv
 set -euo pipefail
+# shellcheck source=scripts/host/lib.sh
+. "$(dirname "$0")/lib.sh"
 
 DIR="${1:?usage: list-files.sh <folder>}"
-if stat -f '%z' / >/dev/null 2>&1; then FMT=(-f '%z|%m|%N'); else FMT=(-c '%s|%Y|%n'); fi
 
 find "$DIR" -type f -print0 | while IFS= read -r -d '' path; do
   case "$path" in
     *"|"*|*$'\n'*) echo "skipped (\"|\" or newline in path): $path" >&2 ;;
-    *) stat "${FMT[@]}" "$path" ;;
+    *) "${STAT_LIST[@]}" "$path" ;;
   esac
 done
