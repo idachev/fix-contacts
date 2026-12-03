@@ -1,0 +1,7 @@
+# Logs, listings, hashes and delete lists: they hold personal file names and paths.
+tmp/
+# Local tool settings
+.serena/
+.claude/settings.local.json
+.DS_Store
+__pycache__/
