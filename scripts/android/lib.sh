@@ -6,11 +6,13 @@ for dir in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "$HOME/Library/Android/sd
 done
 export PATH
 
-# Stops the script unless exactly one device is connected and authorised.
+# Fails (status 2) unless exactly one device is connected and authorised. It returns instead
+# of exiting, so sourcing this file in an interactive shell never closes that shell.
+# Callers: require_device || exit 2
 require_device() {
-  command -v adb >/dev/null || { echo "adb not found. Install Android platform-tools." >&2; exit 2; }
+  command -v adb >/dev/null || { echo "adb not found. Install Android platform-tools." >&2; return 2; }
   [ "$(adb get-state 2>/dev/null)" = "device" ] || {
     echo "No device. Connect it over USB, unlock it, allow USB debugging." >&2
-    exit 2
+    return 2
   }
 }

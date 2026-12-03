@@ -17,7 +17,7 @@ import argparse
 import collections
 import re
 import sys
-from typing import NamedTuple
+from typing import NamedTuple, Optional
 
 HEX = re.compile(r"^[0-9a-f]{64}$")
 
@@ -25,8 +25,8 @@ HEX = re.compile(r"^[0-9a-f]{64}$")
 class Candidate(NamedTuple):
     path: str
     count: int
-    device_hash: str | None
-    backup_hash: str | None
+    device_hash: Optional[str]
+    backup_hash: Optional[str]
 
 
 class Hashes(NamedTuple):

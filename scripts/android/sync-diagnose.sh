@@ -9,7 +9,7 @@
 # Usage: scripts/android/sync-diagnose.sh            (one device connected over adb)
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-require_device
+require_device || exit 2
 
 OUT="./tmp/sync-diagnose-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"

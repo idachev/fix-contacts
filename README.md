@@ -12,7 +12,7 @@ minute.
 
 ## Use it
 
-Requirements: a computer with `adb` (Android platform-tools), Python 3.10+ and bash; USB
+Requirements: a computer with `adb` (Android platform-tools), Python 3.9+ and bash; USB
 debugging on the phone. macOS or Linux.
 
 ```bash

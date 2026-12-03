@@ -7,7 +7,7 @@
 # Usage: scripts/android/list-files.sh /sdcard/DCIM > device-dcim.tsv
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-require_device
+require_device || exit 2
 
 DIR="${1:?usage: list-files.sh <device folder>}"
 case "$DIR" in *"'"*) echo "Folder name with a single quote is not supported." >&2; exit 2;; esac

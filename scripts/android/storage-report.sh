@@ -5,7 +5,7 @@
 # Usage: scripts/android/storage-report.sh
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-require_device
+require_device || exit 2
 
 OUT="./tmp/storage-report-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"

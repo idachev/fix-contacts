@@ -5,7 +5,7 @@
 # Usage: scripts/android/hash-files.sh pairs.tsv device-hashes.txt
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-require_device
+require_device || exit 2
 
 PAIRS="${1:?usage: hash-files.sh <pairs.tsv> <out>}"
 OUT="${2:?usage: hash-files.sh <pairs.tsv> <out>}"

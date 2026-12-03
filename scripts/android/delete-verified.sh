@@ -9,7 +9,7 @@
 # Usage: scripts/android/delete-verified.sh delete-list.txt /sdcard/DCIM/Camera/
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-require_device
+require_device || exit 2
 
 LIST="${1:?usage: delete-verified.sh <delete-list> <allowed device folder/>}"
 ALLOWED="${2:?usage: delete-verified.sh <delete-list> <allowed device folder/>}"
