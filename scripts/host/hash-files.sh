@@ -1,26 +1,28 @@
 #!/bin/bash
-# Read-only. SHA-256 of the backup files in a pairs list ("size|device|backup").
-# Writes "OK|sha256|device path" or "BAD-…|…|device path" lines, keyed by the device path
-# so the result joins with scripts/android/hash-files.sh.
+# Read-only. SHA-256 (or SHA-512 with HASH_ALGO=512) of the backup files in a pairs list
+# ("size|device|backup"). Writes "OK|hash|device path" or "BAD-…|…|device path" lines, keyed
+# by the device path so the result joins with scripts/android/hash-files.sh, which is SHA-256
+# only: use HASH_ALGO=512 only when both sides are hashed on this computer.
 #
 # Reading a cloud-only file (Dropbox, iCloud) makes the client download it first.
 # macOS: run from Terminal.app with access to ~/Library/CloudStorage.
 #
-# Usage: scripts/host/hash-files.sh pairs.tsv backup-hashes.txt
+# Usage: [HASH_ALGO=512] scripts/host/hash-files.sh pairs.tsv backup-hashes.txt
 set -uo pipefail
 # shellcheck source=scripts/host/lib.sh
 . "$(dirname "$0")/lib.sh"
 
 PAIRS="${1:?usage: hash-files.sh <pairs.tsv> <out>}"
 OUT="${2:?usage: hash-files.sh <pairs.tsv> <out>}"
+require_hash_algo || exit 2
 
 # One result line for one backup file: size first, then the content hash.
 hash_line() { # $1 expected size, $2 device path, $3 backup path
   local size h
   size=$(file_size "$3")
   [ "$size" = "$1" ] || { echo "BAD-SIZE|$size|$2"; return; }
-  h=$(file_sha256 "$3")
-  if [ ${#h} -eq 64 ]; then echo "OK|$h|$2"; else echo "BAD-READ||$2"; fi
+  h=$(file_hash "$3")
+  if is_hash "$h"; then echo "OK|$h|$2"; else echo "BAD-READ||$2"; fi
 }
 
 : > "$OUT" || exit 1

@@ -93,7 +93,22 @@ test_other_outcomes() {
   check "missing list: exit 2" 2 "$(dedupe "$T/none" r-none yes)"
 }
 
+test_sha512_mode() {
+  one_pair s5 abc abc
+  check "sha512: exit 0" 0 "$(HASH_ALGO=512 dedupe "$T/s5/list" r-s5 yes)"
+  check "sha512: deleted" no "$(exists "$T/s5/del")"
+  check "sha512: report holds the SHA-512" "$(printf abc | shasum -a 512 | cut -d' ' -f1)" \
+    "$(cut -d'|' -f2 "$T/r-s5/report.txt" | head -n 1)"
+  check "sha512: backup hashes are SHA-512" 128 \
+    "$(HASH_ALGO=512 "$ROOT/scripts/host/hash-files.sh" "$T/pairs.tsv" "$T/bak-h5.txt" >/dev/null 2>&1; \
+       grep '^OK|' "$T/bak-h5.txt" | head -n 1 | cut -d'|' -f2 | tr -d '\n' | wc -c | tr -d ' ')"
+  one_pair s5bad abc abc
+  check "unknown algorithm: exit 2" 2 "$(HASH_ALGO=md5 dedupe "$T/s5bad/list" r-s5bad yes)"
+  check "unknown algorithm: kept" yes "$(exists "$T/s5bad/del")"
+}
+
 test_pipeline
+test_sha512_mode
 test_equal_copy_is_deleted
 test_same_file_is_refused same-dot dot
 test_same_file_is_refused same-hard hardlink

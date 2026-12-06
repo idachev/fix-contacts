@@ -48,7 +48,10 @@ AGENTS.md"*. [AGENTS.md](AGENTS.md) holds the step order and the safety rules.
 | `scripts/android/delete-verified.sh` | deletes listed device files; re-hashes each first; asks "yes" | **deletes on the phone** |
 | `scripts/host/delete-verified-duplicates.sh` | deletes one of two equal copies on the computer; re-hashes; asks "yes" | **deletes on the computer** |
 
-Outputs and logs go to `./tmp/`, which git ignores. `scripts/android/lib.sh` and
+The host scripts hash with SHA-256; prefix them with `HASH_ALGO=512` for SHA-512 when both
+copies are on the computer (for example an old phone backup against a cloud folder). The
+Android scripts hash with SHA-256 only, so leave `HASH_ALGO` unset when comparing with the phone. Outputs and logs go to `./tmp/`, which git
+ignores. `scripts/android/lib.sh` and
 `scripts/host/lib.sh` hold the shared helpers.
 
 ## Tests

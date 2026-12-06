@@ -2,7 +2,7 @@
 # DELETES files on this computer: one copy of a file that exists twice.
 #
 # Input lines "size|path to delete|path to keep". Step 1 only reads: it compares the size
-# and SHA-256 of both copies and refuses two paths that are the same file. Step 2 shows the
+# and hash of both copies and refuses two paths that are the same file. Step 2 shows the
 # count, total size and folders, asks for "yes", then hashes both copies again right before
 # each rm and deletes only when both hashes still equal the step-1 hash.
 #
@@ -11,9 +11,11 @@
 # while the copy you keep (for example Dropbox/media/...) stays.
 #
 # Exit status: 0 only when every line was content-equal and deleted; 1 when anything was
-# not equal, skipped, failed or declined; 2 for a missing list.
+# not equal, skipped, failed or declined; 2 for a missing list or an unknown HASH_ALGO.
 #
-# Usage: scripts/host/delete-verified-duplicates.sh list.tsv [report-dir]
+# The hash is SHA-256; set HASH_ALGO=512 for SHA-512. Any other value exits 2.
+#
+# Usage: [HASH_ALGO=512] scripts/host/delete-verified-duplicates.sh list.tsv [report-dir]
 set -uo pipefail
 # shellcheck source=scripts/host/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -26,8 +28,8 @@ verify_line() { # $1 size, $2 path to delete, $3 path to keep
     echo "BAD-SIZE|delete=$(file_size "$2")|keep=$(file_size "$3")|want=$1|$2"; return
   fi
   if same_file "$2" "$3"; then echo "BAD-SAME-FILE-OR-SYMLINK|$2"; return; fi
-  dh=$(file_sha256 "$2"); kh=$(file_sha256 "$3")
-  if [ ${#dh} -eq 64 ] && [ "$dh" = "$kh" ]; then
+  dh=$(file_hash "$2"); kh=$(file_hash "$3")
+  if is_hash "$dh" && [ "$dh" = "$kh" ]; then
     echo "OK|$dh|$2"
     printf '%s|%s|%s|%s\n' "$dh" "$1" "$2" "$3" >> "$OK_LIST"
   else
@@ -59,7 +61,7 @@ confirm_delete() {
 
 # Re-checks both copies right before rm; writes SKIPPED / RM-FAILED lines to the report.
 delete_one() { # $1 step-1 hash, $2 path to delete, $3 path to keep
-  if same_file "$2" "$3" || [ "$(file_sha256 "$2")" != "$1" ] || [ "$(file_sha256 "$3")" != "$1" ]; then
+  if same_file "$2" "$3" || [ "$(file_hash "$2")" != "$1" ] || [ "$(file_hash "$3")" != "$1" ]; then
     printf '\nSKIPPED (changed or missing): %s\n' "$2"; echo "SKIPPED|$2" >> "$REPORT"; return 1
   fi
   rm -- "$2" && return 0
@@ -80,6 +82,7 @@ delete_all() {
 
 main() {
   LIST="${1:?usage: delete-verified-duplicates.sh <list.tsv> [report-dir]}"
+  require_hash_algo || exit 2
   [ -s "$LIST" ] || { echo "Empty or missing list: $LIST" >&2; exit 2; }
   local dir="${2:-./tmp/duplicates-$(date +%Y%m%d-%H%M%S)}"
   mkdir -p "$dir" || exit 2
